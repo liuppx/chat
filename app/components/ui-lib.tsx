@@ -16,7 +16,6 @@ import Locale from "../locales";
 import { isDesktopAppRuntime, saveWithDialog, writeFile } from "../tauri";
 
 import { createRoot } from "react-dom/client";
-import { createPortal } from "react-dom";
 import React, {
   CSSProperties,
   HTMLProps,
@@ -733,9 +732,7 @@ export function Selector<T>(props: {
   onSelection?: (selection: T[]) => void;
   onClose?: () => void;
   multiple?: boolean;
-  anchor?: HTMLDivElement | null;
 }) {
-  const { anchor, onClose } = props;
   const [selectedValues, setSelectedValues] = useState<T[]>(
     Array.isArray(props.defaultSelectedValue)
       ? props.defaultSelectedValue
@@ -743,47 +740,6 @@ export function Selector<T>(props: {
         ? [props.defaultSelectedValue]
         : [],
   );
-  const [position, setPosition] = useState({
-    left: 12,
-    top: 12,
-    width: 320,
-    maxHeight: 300,
-  });
-
-  useEffect(() => {
-    const updatePosition = () => {
-      if (!anchor) return;
-      const rect = anchor.getBoundingClientRect();
-      const width = Math.min(360, window.innerWidth - 24);
-      const left = Math.max(
-        12,
-        Math.min(rect.left, window.innerWidth - width - 12),
-      );
-      const top = Math.min(rect.bottom + 8, window.innerHeight - 120);
-      setPosition({
-        left,
-        top,
-        width,
-        maxHeight: Math.max(100, window.innerHeight - top - 12),
-      });
-    };
-
-    updatePosition();
-    window.addEventListener("resize", updatePosition);
-    window.addEventListener("scroll", updatePosition, true);
-    return () => {
-      window.removeEventListener("resize", updatePosition);
-      window.removeEventListener("scroll", updatePosition, true);
-    };
-  }, [anchor]);
-
-  useEffect(() => {
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose?.();
-    };
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [onClose]);
 
   const handleSelection = (e: MouseEvent, value: T) => {
     if (props.multiple) {
@@ -800,20 +756,9 @@ export function Selector<T>(props: {
     }
   };
 
-  return createPortal(
-    <div className={styles["selector"]} onMouseDown={() => onClose?.()}>
-      <div
-        className={styles["selector-content"]}
-        style={
-          {
-            left: position.left,
-            top: position.top,
-            width: position.width,
-            "--selector-max-height": `${position.maxHeight}px`,
-          } as CSSProperties
-        }
-        onMouseDown={(event) => event.stopPropagation()}
-      >
+  return (
+    <div className={styles["selector"]} onClick={() => props.onClose?.()}>
+      <div className={styles["selector-content"]}>
         <List>
           {props.items.map((item, i) => {
             const selected = selectedValues.includes(item.value);
@@ -851,8 +796,7 @@ export function Selector<T>(props: {
           })}
         </List>
       </div>
-    </div>,
-    document.body,
+    </div>
   );
 }
 export function FullScreen(props: any) {
