@@ -428,7 +428,9 @@ export function ChatAction(props: {
   text: string;
   icon: React.ReactNode;
   onClick: () => void;
+  anchorRef?: React.RefObject<HTMLDivElement | null>;
 }) {
+  const { text, icon, onClick, anchorRef } = props;
   const iconRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState({
@@ -449,9 +451,10 @@ export function ChatAction(props: {
 
   return (
     <div
+      ref={anchorRef}
       className={clsx(styles["chat-input-action"], "clickable")}
       onClick={() => {
-        props.onClick();
+        onClick();
         setTimeout(updateWidth, 1);
       }}
       onMouseEnter={updateWidth}
@@ -464,10 +467,10 @@ export function ChatAction(props: {
       }
     >
       <div ref={iconRef} className={styles["icon"]}>
-        {props.icon}
+        {icon}
       </div>
       <div className={styles["text"]} ref={textRef}>
-        {props.text}
+        {text}
       </div>
     </div>
   );
@@ -635,6 +638,11 @@ export function ChatActions(props: {
   const [showSizeSelector, setShowSizeSelector] = useState(false);
   const [showQualitySelector, setShowQualitySelector] = useState(false);
   const [showStyleSelector, setShowStyleSelector] = useState(false);
+  const modelSelectorAnchor = useRef<HTMLDivElement>(null);
+  const pluginSelectorAnchor = useRef<HTMLDivElement>(null);
+  const sizeSelectorAnchor = useRef<HTMLDivElement>(null);
+  const qualitySelectorAnchor = useRef<HTMLDivElement>(null);
+  const styleSelectorAnchor = useRef<HTMLDivElement>(null);
   const modelSizes = getModelSizes(currentModel);
   const dalle3Qualitys: DalleQuality[] = ["standard", "hd"];
   const gptImageQualitys: GptImageQuality[] = ["auto", "high", "medium", "low"];
@@ -802,6 +810,7 @@ export function ChatActions(props: {
 
         {toolbar.modelSelector && (
           <ChatAction
+            anchorRef={modelSelectorAnchor}
             onClick={() => setShowModelSelector(true)}
             text={currentModelName}
             icon={<RobotIcon />}
@@ -812,6 +821,7 @@ export function ChatActions(props: {
           <Selector
             defaultSelectedValue={`${currentModel}@${currentProviderName}`}
             items={modelSelectorItems}
+            anchor={modelSelectorAnchor.current}
             onClose={() => setShowModelSelector(false)}
             onSelection={(s) => {
               if (s.length === 0) return;
@@ -854,6 +864,7 @@ export function ChatActions(props: {
 
         {toolbar.imageParams && supportsCustomSize(currentModel) && (
           <ChatAction
+            anchorRef={sizeSelectorAnchor}
             onClick={() => setShowSizeSelector(true)}
             text={currentSize}
             icon={<SizeIcon />}
@@ -863,6 +874,7 @@ export function ChatActions(props: {
         {showSizeSelector && (
           <Selector
             defaultSelectedValue={currentSize}
+            anchor={sizeSelectorAnchor.current}
             items={modelSizes.map((m) => ({
               title: m,
               value: m,
@@ -882,6 +894,7 @@ export function ChatActions(props: {
 
         {toolbar.imageParams && qualityOptions.length > 0 && (
           <ChatAction
+            anchorRef={qualitySelectorAnchor}
             onClick={() => setShowQualitySelector(true)}
             text={currentQuality}
             icon={<QualityIcon />}
@@ -891,6 +904,7 @@ export function ChatActions(props: {
         {showQualitySelector && (
           <Selector
             defaultSelectedValue={currentQuality}
+            anchor={qualitySelectorAnchor.current}
             items={qualityOptions.map((m) => ({
               title: m,
               value: m,
@@ -910,6 +924,7 @@ export function ChatActions(props: {
 
         {toolbar.imageParams && isDalle3(currentModel) && (
           <ChatAction
+            anchorRef={styleSelectorAnchor}
             onClick={() => setShowStyleSelector(true)}
             text={currentStyle}
             icon={<StyleIcon />}
@@ -919,6 +934,7 @@ export function ChatActions(props: {
         {showStyleSelector && (
           <Selector
             defaultSelectedValue={currentStyle}
+            anchor={styleSelectorAnchor.current}
             items={dalle3Styles.map((m) => ({
               title: m,
               value: m,
@@ -938,6 +954,7 @@ export function ChatActions(props: {
 
         {toolbar.plugins && showPlugins(currentProviderName, currentModel) && (
           <ChatAction
+            anchorRef={pluginSelectorAnchor}
             onClick={() => {
               if (pluginStore.getAll().length == 0) {
                 navigate(Path.Plugins);
@@ -952,6 +969,7 @@ export function ChatActions(props: {
         {showPluginSelector && (
           <Selector
             multiple
+            anchor={pluginSelectorAnchor.current}
             defaultSelectedValue={chatStore.currentSession().skill?.plugin}
             items={pluginStore.getAll().map((item) => ({
               title: `${item?.title}@${item?.version}`,
