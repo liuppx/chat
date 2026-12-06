@@ -34,6 +34,7 @@ import ConfirmIcon from "../icons/confirm.svg";
 import CloseIcon from "../icons/close.svg";
 import CancelIcon from "../icons/cancel.svg";
 import ImageIcon from "../icons/image.svg";
+import UploadIcon from "../icons/upload.svg";
 
 import LightIcon from "../icons/light.svg";
 import DarkIcon from "../icons/dark.svg";
@@ -81,6 +82,7 @@ import {
 } from "../utils";
 
 import { uploadAttachmentForChat } from "@/app/utils/chat";
+import { extractVideoKeyframes, formatVideoTimestamp } from "@/app/utils/video";
 import { useAuth } from "../hooks/useAuth";
 import { getCurrentAccount } from "../plugins/wallet";
 
@@ -428,6 +430,7 @@ export function ChatAction(props: {
   text: string;
   icon: React.ReactNode;
   onClick: () => void;
+  disabled?: boolean;
 }) {
   const iconRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
@@ -448,8 +451,12 @@ export function ChatAction(props: {
   }
 
   return (
-    <div
+    <button
+      type="button"
       className={clsx(styles["chat-input-action"], "clickable")}
+      aria-label={props.text}
+      title={props.text}
+      disabled={props.disabled}
       onClick={() => {
         props.onClick();
         setTimeout(updateWidth, 1);
@@ -469,7 +476,7 @@ export function ChatAction(props: {
       <div className={styles["text"]} ref={textRef}>
         {props.text}
       </div>
-    </div>
+    </button>
   );
 }
 
@@ -516,6 +523,7 @@ function useScrollToBottom(
 
 export function ChatActions(props: {
   uploadImage: () => void;
+  uploadVideo: () => void;
   setAttachContents: (content: MultimodalContent[]) => void;
   setUploading: (uploading: boolean) => void;
   showPromptModal: () => void;
@@ -741,11 +749,20 @@ export function ChatActions(props: {
         )}
 
         {toolbar.imageUpload && showUploadImage && (
-          <ChatAction
-            onClick={props.uploadImage}
-            text={Locale.Chat.InputActions.UploadImage}
-            icon={props.uploading ? <LoadingButtonIcon /> : <ImageIcon />}
-          />
+          <>
+            <ChatAction
+              onClick={props.uploadImage}
+              text={Locale.Chat.InputActions.UploadImage}
+              icon={props.uploading ? <LoadingButtonIcon /> : <ImageIcon />}
+              disabled={props.uploading}
+            />
+            <ChatAction
+              onClick={props.uploadVideo}
+              text={Locale.Chat.InputActions.UploadVideo}
+              icon={props.uploading ? <LoadingButtonIcon /> : <UploadIcon />}
+              disabled={props.uploading}
+            />
+          </>
         )}
         {toolbar.theme && (
           <ChatAction
@@ -983,7 +1000,7 @@ export function ChatActions(props: {
         {toolbar.realtime && sessionSkill.realtimeConfig?.enabled && (
           <ChatAction
             onClick={() => props.setShowChatSidePanel(true)}
-            text={"Realtime Chat"}
+            text={Locale.Chat.InputActions.Realtime}
             icon={<HeadphoneIcon />}
           />
         )}
@@ -1853,6 +1870,55 @@ function ChatView() {
     }
   }
 
+  async function uploadVideo() {
+    const availableFrames = 3 - attachContents.length;
+    if (availableFrames <= 0) {
+      showToast(Locale.Chat.VideoAttachmentsFull);
+      return;
+    }
+
+    const file = await new Promise<File | undefined>((resolve) => {
+      const fileInput = document.createElement("input");
+      fileInput.type = "file";
+      fileInput.accept = "video/*";
+      fileInput.onchange = (event: any) => {
+        resolve(event.target.files?.[0]);
+      };
+      fileInput.addEventListener("cancel", () => resolve(undefined), {
+        once: true,
+      });
+      fileInput.click();
+    });
+
+    if (!file) return;
+
+    setUploading(true);
+    try {
+      const frames = await extractVideoKeyframes(file, availableFrames);
+      const timestamps = frames
+        .map((frame) => formatVideoTimestamp(frame.timestamp))
+        .join(", ");
+      const framePrompt = Locale.Chat.VideoFramePrompt(timestamps);
+      setAttachContents((current) => [
+        ...current,
+        ...frames.map((frame): MultimodalContent => ({
+          type: "image_url",
+          image_url: { url: frame.dataUrl, detail: "low" },
+        })),
+      ]);
+      setUserInput((current) =>
+        current.trim() ? `${current.trim()}\n\n${framePrompt}` : framePrompt,
+      );
+      showToast(
+        Locale.Chat.InputActions.VideoFramesPrepared(frames.length, timestamps),
+      );
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : String(error));
+    } finally {
+      setUploading(false);
+    }
+  }
+
   // 快捷键 shortcut keys
   const [showShortcutKeyModal, setShowShortcutKeyModal] = useState(false);
 
@@ -2312,6 +2378,7 @@ function ChatView() {
 
               <ChatActions
                 uploadImage={uploadImage}
+                uploadVideo={uploadVideo}
                 setAttachContents={setAttachContents}
                 setUploading={setUploading}
                 showPromptModal={() => setShowPromptModal(true)}

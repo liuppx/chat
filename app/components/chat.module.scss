@@ -73,6 +73,10 @@
 
   .chat-input-action {
     display: inline-flex;
+    box-sizing: content-box;
+    font-family: inherit;
+    line-height: normal;
+    text-align: left;
     border-radius: 20px;
     font-size: 12px;
     background-color: var(--white);
@@ -96,7 +100,8 @@
       pointer-events: none;
     }
 
-    &:hover {
+    &:hover,
+    &:focus-visible {
       --delay: 0.5s;
       width: var(--full-width);
       transition-delay: var(--delay);
@@ -106,6 +111,16 @@
         opacity: 1;
         transform: translate(0);
       }
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      cursor: wait;
+      opacity: 0.6;
     }
 
     .text,

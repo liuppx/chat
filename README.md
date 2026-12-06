@@ -194,7 +194,7 @@ CHAT_APPLICATION_UID=<Node 中 Chat 应用的 applications.uid>
 CENTRAL_UCAN_AUTH_BASE_URL=http://localhost:8100
 ```
 
-Web 版登录入口优先使用钱包插件，未检测到钱包时回退到 Node 通行证授权；桌面版不尝试钱包插件，只在系统浏览器中使用 Node 通行证授权。桌面构建仍需配置上述 Node 认证参数，不能通过关闭某个登录模式来绕过。
+Web 和桌面版默认使用 Node 通行证完成身份验证。Web 版也可以切换到钱包扩展登录，桌面版在系统浏览器中完成 Node 验证。登录请求会保留 Chat 内部的返回地址，完成验证后回到原页面。Node 负责确认身份和签发授权会话，Chat 再使用 UCAN 访问 Router 等服务。桌面构建仍需配置上述 Node 认证参数。
 
 当前桌面包会把 `.env.build` 中的服务地址作为出厂默认值。桌面设置页覆盖能力尚未落地，因此当前版本修改包内默认地址仍需要重新打包；目标方案和状态见[运行时配置与桌面服务设置方案](docs/30-architecture/运行时配置与桌面服务设置方案.md)。
 

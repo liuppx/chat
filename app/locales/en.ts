@@ -35,22 +35,27 @@ const en: LocaleType = {
   Auth: {
     Return: "Return",
     Title: "Sign In",
-    Tips: "Authorize with your wallet identity",
-    SubTips: "Use the wallet extension or local passkey authorization",
+    LoginMethod: "Choose a sign-in method",
+    NodePasskey: "Node passkey",
+    WalletExtension: "Wallet extension",
+    Tips: "Verify your identity with Node passkey or a wallet extension",
+    SubTips: "Chat uses UCAN to access services such as Router after sign-in",
     Input: "Enter or select wallet account address",
     Confirm: "Sign In",
     WalletLogin: "Wallet Identity",
-    PasskeyLogin: "Sign In with Passkey",
+    PasskeyLogin: "Sign in with Node passkey",
     WalletTitle: "Wallet Identity",
-    PasskeyTitle: "Passkey Sign In",
+    PasskeyTitle: "Node Passkey Sign In",
     WalletDescription: "Authorize your identity with a wallet extension",
-    PasskeyDescription: "Authorize your identity with a local passkey",
+    PasskeyDescription:
+      "Verify with the Node passkey service and return to the page you opened.",
     WalletHint:
       "Your wallet extension will ask you to confirm the authorization.",
-    PasskeyHint: "Continue the passkey verification in Router.",
-    PasskeyPreparing: "Preparing your passkey QR code...",
+    PasskeyHint:
+      "After Node verifies your identity, Chat uses UCAN to access Router.",
+    PasskeyPreparing: "Preparing your Node sign-in QR code...",
     PasskeyRefresh: "Refresh QR Code",
-    PasskeyOpen: "Can't scan? Use this device's passkey",
+    PasskeyOpen: "Can't scan? Open the verification page on this device",
     SwitchToWalletLogin: "Switch to wallet identity sign-in",
     SwitchToPasskeyLogin: "Switch to passkey sign-in",
     WalletUnavailable:
@@ -68,7 +73,7 @@ const en: LocaleType = {
     WalletLoginFailed: (error: string) => `Wallet sign-in failed: ${error}`,
     MissingRouterAudience:
       "Cannot resolve Router audience. Check ROUTER_BACKEND_URL",
-    CentralLoginSuccess: "Wallet identity sign-in succeeded",
+    CentralLoginSuccess: "Sign-in succeeded",
     CentralExchangeFailed: (error: string) =>
       `Failed to exchange wallet identity authorization code: ${error}`,
     CentralRequestCreated:
@@ -145,6 +150,10 @@ const en: LocaleType = {
       Clear: "Clear Context",
       Settings: "Settings",
       UploadImage: "Upload Images",
+      UploadVideo: "Analyze Video",
+      Realtime: "Realtime voice",
+      VideoFramesPrepared: (count: number, timestamps: string) =>
+        `${count} keyframes extracted (${timestamps}). The original video stays on this device. Sending the message shares these frames with the current model for analysis.`,
     },
     Rename: "Rename Chat",
     Typing: "Typing…",
@@ -155,6 +164,10 @@ const en: LocaleType = {
       }
       return inputHints + ", / to search prompts, : to use commands";
     },
+    VideoAttachmentsFull:
+      "The attachment limit is reached. Remove an attachment before adding a video.",
+    VideoFramePrompt: (timestamps: string) =>
+      `Analyze this video using the extracted frames in time order (${timestamps}). State which motion details cannot be confirmed from still frames.`,
     Send: "Send",
     StartSpeak: "Start Speak",
     StopSpeak: "Stop Speak",

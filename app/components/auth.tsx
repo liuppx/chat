@@ -8,8 +8,6 @@ import { Path } from "../constant";
 import Locale from "../locales";
 import Delete from "../icons/close.svg";
 import Logo from "../icons/yeying.svg";
-import Wallet from "../icons/wallet.svg";
-import ShortcutKey from "../icons/shortcutkey.svg";
 import { useMobileScreen } from "@/app/utils";
 import { getClientConfig } from "../config/client";
 import { safeLocalStorage } from "@/app/utils";
@@ -85,11 +83,7 @@ export function AuthPage() {
     "checking" | "authorized" | "expired" | "unauthorized"
   >("checking");
   const [centralLoading, setCentralLoading] = useState(false);
-  // Web starts with wallet identity authorization; desktop builds use the
-  // passkey flow because the wallet extension is not available there.
-  const [loginMode, setLoginMode] = useState<LoginMode>(() =>
-    getClientConfig()?.isApp ? "passkey" : "wallet",
-  );
+  const [loginMode, setLoginMode] = useState<LoginMode>("passkey");
   const [passkeyLogin, setPasskeyLogin] = useState<PasskeyLoginState>({
     loading: false,
     verifyUrl: "",
@@ -395,9 +389,6 @@ export function AuthPage() {
     },
     [passkeyLogin.verifyUrl],
   );
-  const toggleLoginMode = () => {
-    setLoginMode(isPasskeyMode ? "wallet" : "passkey");
-  };
   return (
     <div className={styles["auth-page"]}>
       <TopBanner></TopBanner>
@@ -406,29 +397,34 @@ export function AuthPage() {
         data-runtime={isDesktopApp ? "desktop" : "web"}
         aria-labelledby="auth-title"
       >
-        {!isDesktopApp ? (
-          <button
-            type="button"
-            className={styles["auth-mode-corner"]}
-            onClick={toggleLoginMode}
-            title={
-              isPasskeyMode
-                ? Locale.Auth.SwitchToWalletLogin
-                : Locale.Auth.SwitchToPasskeyLogin
-            }
-            aria-label={
-              isPasskeyMode
-                ? Locale.Auth.SwitchToWalletLogin
-                : Locale.Auth.SwitchToPasskeyLogin
-            }
-          >
-            {isPasskeyMode ? <Wallet /> : <ShortcutKey />}
-          </button>
-        ) : null}
         <div className={styles["auth-card-heading"]}>
           <h1 id="auth-title">
             {isPasskeyMode ? Locale.Auth.PasskeyTitle : Locale.Auth.WalletTitle}
           </h1>
+          {!isDesktopApp && (
+            <div
+              className={styles["auth-login-methods"]}
+              role="group"
+              aria-label={Locale.Auth.LoginMethod}
+            >
+              <button
+                type="button"
+                aria-pressed={isPasskeyMode}
+                disabled={centralLoading}
+                onClick={() => setLoginMode("passkey")}
+              >
+                {Locale.Auth.NodePasskey}
+              </button>
+              <button
+                type="button"
+                aria-pressed={!isPasskeyMode}
+                disabled={centralLoading}
+                onClick={() => setLoginMode("wallet")}
+              >
+                {Locale.Auth.WalletExtension}
+              </button>
+            </div>
+          )}
           <p>
             {isPasskeyMode
               ? Locale.Auth.PasskeyDescription
