@@ -625,7 +625,7 @@ export class RouterApi implements LLMApi {
       return finalList;
     } catch (error) {
       console.warn("[Router Models] failed to fetch", error);
-      return [];
+      throw error;
     }
   }
 }
