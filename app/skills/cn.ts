@@ -141,7 +141,7 @@ export const CN_SKILLS: BuiltinSkill[] = [
       historyMessageCount: 6,
     },
     realtimeConfig: {
-      enabled: false,
+      enabled: true,
       provider: REALTIME_ROUTER_PROVIDER,
       model: DEFAULT_ROUTER_REALTIME_MODEL,
       voice: DEFAULT_ROUTER_REALTIME_VOICE,

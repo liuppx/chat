@@ -214,7 +214,7 @@
             "builtin": true,
             "hideContext": true,
             "realtimeConfig": {
-                "enabled": false,
+                "enabled": true,
                 "provider": "Router",
                 "model": "qwen3.5-omni-plus-realtime",
                 "apiKey": "",
@@ -445,7 +445,7 @@
             "builtin": true,
             "hideContext": true,
             "realtimeConfig": {
-                "enabled": false,
+                "enabled": true,
                 "provider": "Router",
                 "model": "qwen3.5-omni-plus-realtime",
                 "apiKey": "",

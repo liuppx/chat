@@ -103,6 +103,16 @@ export async function preProcessImageContentBase(
   return result;
 }
 
+export function isLoopbackImageUrl(imageUrl: string): boolean {
+  try {
+    const url = new URL(imageUrl, window.location.href);
+    const hostname = url.hostname.replace(/^\[|\]$/g, "");
+    return ["localhost", "127.0.0.1", "::1"].includes(hostname);
+  } catch {
+    return false;
+  }
+}
+
 export async function preProcessImageContent(
   content: RequestMessage["content"],
 ) {
@@ -125,7 +135,7 @@ export async function preProcessImageContentForAlibabaDashScope(
 
 const imageCaches: Record<string, string> = {};
 export function cacheImageToBase64Image(imageUrl: string) {
-  if (imageUrl.includes(CACHE_URL_PREFIX)) {
+  if (imageUrl.includes(CACHE_URL_PREFIX) || isLoopbackImageUrl(imageUrl)) {
     if (!imageCaches[imageUrl]) {
       const reader = new FileReader();
       return fetch(imageUrl, {
@@ -309,6 +319,22 @@ function normalizeStreamError(error: unknown): Error {
     return new Error(JSON.stringify(error));
   } catch {
     return new Error(String(error));
+  }
+}
+
+export function isInvalidProviderApiKeyError(bodyText: string): boolean {
+  try {
+    const body = JSON.parse(bodyText) as {
+      error?: { type?: unknown; message?: unknown } | string;
+    };
+    const error = body.error;
+    const details =
+      typeof error === "string"
+        ? error
+        : `${String(error?.type ?? "")} ${String(error?.message ?? "")}`;
+    return /invalid_api_key|incorrect api key|invalid api key/i.test(details);
+  } catch {
+    return /invalid_api_key|incorrect api key|invalid api key/i.test(bodyText);
   }
 }
 
@@ -553,7 +579,10 @@ export function stream(
             extraInfo = prettyObject(resJson);
           } catch {}
 
-          if (unauthorizedRetryCount < 1) {
+          if (
+            unauthorizedRetryCount < 1 &&
+            !isInvalidProviderApiKeyError(extraInfo)
+          ) {
             const refreshedHeaders = await refreshHeadersForUnauthorized(
               options,
               res,
